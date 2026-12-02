@@ -24,6 +24,7 @@ let currentUserData = null;
 const toastEl = document.getElementById('toast');
 let toastTimer;
 function showToast(msg) {
+  if (!toastEl) return;
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
@@ -55,180 +56,195 @@ function navigate(pageName) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('page-' + pageName);
   if (target) target.classList.add('active');
-  else document.getElementById('page-home').classList.add('active');
-  
+  else {
+    const home = document.getElementById('page-home');
+    if (home) home.classList.add('active');
+  }
+
   window.scrollTo(0, 0);
   if (pageName === 'admin') renderAdminPanel();
 }
 
 /* ================= RENDER PAGES (Templates) ================= */
 const appEl = document.getElementById('app');
-appEl.innerHTML = `
-  <!-- HOME PAGE -->
-  <div id="page-home" class="page active">
-    <header class="hero">
-      <div class="hero-eyebrow">rdx.is-a.dev</div>
-      <h1>Build. Own. <em>Dominate.</em></h1>
-      <p>A next-generation digital ecosystem crafted by RDX. We build real-world websites, tools, and network nodes.</p>
-      <div class="hero-cta">
-        <a href="#certificate" class="btn btn-primary" onclick="navigate('certificate')">⬇ Get Verified Badge</a>
-        <a href="#about" class="btn btn-ghost" onclick="navigate('about')">About RDX</a>
-      </div>
-    </header>
-  </div>
 
-  <!-- ABOUT PAGE -->
-  <div id="page-about" class="page">
-    <section>
-      <div class="section-title">
-        <h2>Who is RDX?</h2>
-        <p>The visionary behind the code.</p>
-      </div>
-      <div class="profile-card">
-        <img src="logo.png" alt="RDX Profile" class="profile-img" onerror="this.src='https://ui-avatars.com/api/?name=RDX&background=00e5ff&color=0a0e1a&size=150'">
-        <div class="profile-info">
-          <h3>RDX</h3>
-          <div class="tagline">IITK '31 • IITM '31 ⚡</div>
-          <p>Full-Stack Web Developer & Digital Architect. I build high-performance, scalable, and secure web solutions. From e-commerce portals to community networks, RDX is the absolute root authority of <strong>rdx.is-a.dev</strong>.</p>
-          <p style="margin-top: 15px; font-size: 14px; color: #00e5ff;">
-            🎓 <strong>B.Tech</strong> @ IIT Kanpur (IITK '31) <br>
-            🎓 <strong>Online BS Degree</strong> (Data Science & Management) @ IIT Madras (IITM '31)
-          </p>
+// NOTE: index.html me #app nahi hai, isliye yeh block safely skip ho jayega.
+// Home / About / Contact sections index.html me directly hain.
+if (appEl) {
+  appEl.innerHTML = `
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+      <header class="hero">
+        <div class="hero-brand">
+          <span class="brand-glow">ManjilJEE</span>
         </div>
-      </div>
-    </section>
-  </div>
+        <div class="hero-eyebrow">rdx.is-a.dev</div>
+        <h1>Build. Own. <em>Dominate.</em></h1>
+        <p>A next-generation digital ecosystem crafted by RDX. We build real-world websites, tools, and network nodes.</p>
+        <div class="hero-cta">
+          <a href="#certificate" class="btn btn-primary" onclick="navigate('certificate')">⬇ Get Verified Badge</a>
+          <a href="#contact" class="btn btn-ghost" onclick="navigate('contact')">Contact Us</a>
+        </div>
+      </header>
+    </div>
 
-  <!-- PROJECTS PAGE -->
-  <div id="page-projects" class="page">
-    <section>
-      <div class="section-title">
-        <h2>RDX Projects</h2>
-        <p>Real websites, real work — all built under the RDX ecosystem.</p>
-      </div>
-      <div class="grid">
-        <div class="card"><h3>Students' Gymkhana – IITK</h3><p>Official student body portal.</p><a href="https://www.sgiitk.mywire.org/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>Siddhi Vinayak Enterprises</h3><p>Business website for SVE India.</p><a href="https://www.sveindia.mywire.org/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>Buy SVE Portal</h3><p>E-commerce portal.</p><a href="https://www.buysve.mywire.org/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>Lachharsar Village</h3><p>Community website.</p><a href="https://www.lachharsar.mywire.org/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>Nandi Gaushala Lachharsar</h3><p>Gaushala portal.</p><a href="https://www.ngssl.mywire.org/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>MyVNC Snip URL</h3><p>URL shortener.</p><a href="https://url.myvnc.com/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>AIESAU Portal</h3><p>Student portal.</p><a href="https://aiesau.netlify.app/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>SVG Party</h3><p>SVG playground.</p><a href="https://svgparty.netlify.app/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>Live IITK</h3><p>Live updates.</p><a href="https://liveiitk.netlify.app/" target="_blank">Visit Site →</a></div>
-        <div class="card"><h3>Awaaz IITK</h3><p>Community voice.</p><a href="https://awaaziitk.netlify.app/" target="_blank">Visit Site →</a></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- CERTIFICATE PAGE -->
-  <div id="page-certificate" class="page">
-    <section>
-      <div class="section-title">
-        <h2>Get Your Verified Badge</h2>
-        <p>Login → get unique RDX ID → download in any format → upload to your site.</p>
-      </div>
-      <div class="cert-panel">
-        <div id="loginView">
-          <h2>🔐 Login Required</h2>
-          <p>Sign in to get your unique RDX ID.</p>
-          <div class="login-box">
-            <button class="google-btn" id="googleLoginBtn">
-              <svg viewBox="0 0 48 48" width="18" height="18"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.1-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.5l6.3 5.3C41 35.9 44 30.4 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-              Continue with Google
-            </button>
-            <div class="divider">OR</div>
-            <input type="email" id="emailInput" placeholder="Enter your email">
-            <input type="password" id="passwordInput" placeholder="Password (min 6 chars)">
-            <button class="btn btn-primary" id="emailLoginBtn">Login with Email</button>
-            <button class="btn btn-ghost" id="emailSignupBtn">Create Account</button>
+    <!-- ABOUT PAGE -->
+    <div id="page-about" class="page">
+      <section>
+        <div class="section-title">
+          <h2>Who is RDX?</h2>
+          <p>The visionary behind the code.</p>
+        </div>
+        <div class="profile-card">
+          <img src="logo.png" alt="RDX Profile" class="profile-img" onerror="this.src='https://ui-avatars.com/api/?name=RDX&background=00e5ff&color=0a0e1a&size=150'">
+          <div class="profile-info">
+            <h3>RDX</h3>
+            <div class="tagline">IITK '31 • IITM '31 ⚡</div>
+            <p>Full-Stack Web Developer & Digital Architect. I build high-performance, scalable, and secure web solutions. From e-commerce portals to community networks, RDX is the absolute root authority of <strong>rdx.is-a.dev</strong>.</p>
+            <p style="margin-top: 15px; font-size: 14px; color: #00e5ff;">
+              🎓 <strong>B.Tech</strong> @ IIT Kanpur (IITK '31) <br>
+              🎓 <strong>Online BS Degree</strong> (Data Science & Management) @ IIT Madras (IITM '31)
+            </p>
           </div>
         </div>
-        <div id="certView" class="cert-result">
-          <h2>✅ You're Verified!</h2>
-          <p>Your unique RDX ID:</p>
-          <div class="auth-code" id="authCodeDisplay">RDX-XXXX-XXXX</div>
-          <div class="preview-box">
-            <h4>Live Preview</h4>
-            <div id="previewCanvasHolder"></div>
-          </div>
-          <div class="format-label">Choose Download Format</div>
-          <div class="format-grid">
-            <button class="format-btn" data-format="png"><span class="fmt-icon">🖼️</span><span class="fmt-name">PNG</span></button>
-            <button class="format-btn" data-format="pdf"><span class="fmt-icon">📄</span><span class="fmt-name">PDF</span></button>
-            <button class="format-btn" data-format="html"><span class="fmt-icon">🌐</span><span class="fmt-name">HTML</span></button>
-            <button class="format-btn" data-format="svg"><span class="fmt-icon">✒️</span><span class="fmt-name">SVG</span></button>
-          </div>
-          <button class="btn btn-ghost" id="logoutBtn" style="width:100%; margin-top:20px;">Logout</button>
-        </div>
-      </div>
-    </section>
-  </div>
+      </section>
+    </div>
 
-  <!-- CONTACT PAGE -->
-  <div id="page-contact" class="page">
-    <section>
-      <div class="section-title">
-        <h2>Contact Us</h2>
-        <p>Need a website? Let's build something amazing together.</p>
-      </div>
-      <div class="contact-card">
-        <div class="contact-icon">📧</div>
-        <h3>Website Development Inquiry</h3>
-        <p>For custom websites, portfolios, e-commerce stores, or any web development work, drop us an email.</p>
-        <a href="mailto:info@rdx.mywire.org" class="btn btn-primary contact-email">info@rdx.mywire.org</a>
-      </div>
-    </section>
-  </div>
+    <!-- PROJECTS PAGE -->
+    <div id="page-projects" class="page">
+      <section>
+        <div class="section-title">
+          <h2>RDX Projects</h2>
+          <p>Real websites, real work — all built under the RDX ecosystem.</p>
+        </div>
+        <div class="grid">
+          <div class="card"><h3>Students' Gymkhana – IITK</h3><p>Official student body portal.</p><a href="https://www.sgiitk.mywire.org/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>Siddhi Vinayak Enterprises</h3><p>Business website for SVE India.</p><a href="https://www.sveindia.mywire.org/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>Buy SVE Portal</h3><p>E-commerce portal.</p><a href="https://www.buysve.mywire.org/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>Lachharsar Village</h3><p>Community website.</p><a href="https://www.lachharsar.mywire.org/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>Nandi Gaushala Lachharsar</h3><p>Gaushala portal.</p><a href="https://www.ngssl.mywire.org/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>MyVNC Snip URL</h3><p>URL shortener.</p><a href="https://url.myvnc.com/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>AIESAU Portal</h3><p>Student portal.</p><a href="https://aiesau.netlify.app/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>SVG Party</h3><p>SVG playground.</p><a href="https://svgparty.netlify.app/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>Live IITK</h3><p>Live updates.</p><a href="https://liveiitk.netlify.app/" target="_blank">Visit Site →</a></div>
+          <div class="card"><h3>Awaaz IITK</h3><p>Community voice.</p><a href="https://awaaziitk.netlify.app/" target="_blank">Visit Site →</a></div>
+        </div>
+      </section>
+    </div>
 
-  <!-- ADMIN PAGE -->
-  <div id="page-admin" class="page">
-    <section>
-      <div class="admin-panel">
-        <h2>⚡ RDX Admin Control Panel</h2>
-        <p style="color:#94a3b8; margin-bottom: 30px;">Welcome, Administrator. View system statistics and manage users.</p>
-        <div class="admin-grid">
-          <div class="admin-stat"><h4>Total Verified Users</h4><h2 id="adminTotalUsers">0</h2></div>
-          <div class="admin-stat"><h4>Total Projects</h4><h2>10</h2></div>
-          <div class="admin-stat"><h4>System Status</h4><h2 style="color:#4ade80; font-size: 32px;">Online</h2></div>
+    <!-- CERTIFICATE PAGE -->
+    <div id="page-certificate" class="page">
+      <section>
+        <div class="section-title">
+          <h2>Get Your Verified Badge</h2>
+          <p>Login → get unique RDX ID → download in any format → upload to your site.</p>
         </div>
-        
-        <h2 style="margin-top: 50px;">Recent Registrations</h2>
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr><th>Name</th><th>Email</th><th>Unique ID</th><th>Joined</th></tr>
-            </thead>
-            <tbody id="adminUserTable">
-              <tr><td colspan="4" style="text-align: center; color: #64748b;">Loading data...</td></tr>
-            </tbody>
-          </table>
+        <div class="cert-panel">
+          <div id="loginView">
+            <h2>🔐 Login Required</h2>
+            <p>Sign in to get your unique RDX ID.</p>
+            <div class="login-box">
+              <button class="google-btn" id="googleLoginBtn">
+                <svg viewBox="0 0 48 48" width="18" height="18"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.1-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.5l6.3 5.3C41 35.9 44 30.4 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+                Continue with Google
+              </button>
+              <div class="divider">OR</div>
+              <input type="email" id="emailInput" placeholder="Enter your email">
+              <input type="password" id="passwordInput" placeholder="Password (min 6 chars)">
+              <button class="btn btn-primary" id="emailLoginBtn">Login with Email</button>
+              <button class="btn btn-ghost" id="emailSignupBtn">Create Account</button>
+            </div>
+          </div>
+          <div id="certView" class="cert-result">
+            <h2>✅ You're Verified!</h2>
+            <p>Your unique RDX ID:</p>
+            <div class="auth-code" id="authCodeDisplay">RDX-XXXX-XXXX</div>
+            <div class="preview-box">
+              <h4>Live Preview</h4>
+              <div id="previewCanvasHolder"></div>
+            </div>
+            <div class="format-label">Choose Download Format</div>
+            <div class="format-grid">
+              <button class="format-btn" data-format="png"><span class="fmt-icon">🖼️</span><span class="fmt-name">PNG</span></button>
+              <button class="format-btn" data-format="pdf"><span class="fmt-icon">📄</span><span class="fmt-name">PDF</span></button>
+              <button class="format-btn" data-format="html"><span class="fmt-icon">🌐</span><span class="fmt-name">HTML</span></button>
+              <button class="format-btn" data-format="svg"><span class="fmt-icon">✒️</span><span class="fmt-name">SVG</span></button>
+            </div>
+            <button class="btn btn-ghost" id="logoutBtn" style="width:100%; margin-top:20px;">Logout</button>
+          </div>
         </div>
-      </div>
-    </section>
-  </div>
-`;
+      </section>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="page-contact" class="page">
+      <section>
+        <div class="section-title">
+          <h2>Contact Us</h2>
+          <p>Need a website? Let's build something amazing together.</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📧</div>
+          <h3>Website Development Inquiry</h3>
+          <p>For custom websites, portfolios, e-commerce stores, or any web development work, drop us an email.</p>
+          <a href="mailto:info@rdx.mywire.org" class="btn btn-primary contact-email">info@rdx.mywire.org</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div id="page-admin" class="page">
+      <section>
+        <div class="admin-panel">
+          <h2>⚡ RDX Admin Control Panel</h2>
+          <p style="color:#94a3b8; margin-bottom: 30px;">Welcome, Administrator. View system statistics and manage users.</p>
+          <div class="admin-grid">
+            <div class="admin-stat"><h4>Total Verified Users</h4><h2 id="adminTotalUsers">0</h2></div>
+            <div class="admin-stat"><h4>Total Projects</h4><h2>10</h2></div>
+            <div class="admin-stat"><h4>System Status</h4><h2 style="color:#4ade80; font-size: 32px;">Online</h2></div>
+          </div>
+
+          <h2 style="margin-top: 50px;">Recent Registrations</h2>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Unique ID</th><th>Joined</th></tr>
+              </thead>
+              <tbody id="adminUserTable">
+                <tr><td colspan="4" style="text-align: center; color: #64748b;">Loading data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+}
 
 /* ================= ADMIN LOGIC ================= */
 async function renderAdminPanel() {
   const user = auth.currentUser;
+  const adminPage = document.getElementById('page-admin');
+  if (!adminPage) return;
+
   if (!user) {
-    document.getElementById('page-admin').innerHTML = `<section><div class="admin-panel"><h2 style="color:#ef4444;">Access Denied</h2><p style="color:#94a3b8;">You must be logged in to view the admin panel.</p></div></section>`;
+    adminPage.innerHTML = `<section><div class="admin-panel"><h2 style="color:#ef4444;">Access Denied</h2><p style="color:#94a3b8;">You must be logged in to view the admin panel.</p></div></section>`;
     return;
   }
-  
+
   if (user.email !== ADMIN_EMAIL) {
-    document.getElementById('page-admin').innerHTML = `<section><div class="admin-panel"><h2 style="color:#ef4444;">Access Denied</h2><p style="color:#94a3b8;">Only the RDX Administrator can access this page.</p></div></section>`;
+    adminPage.innerHTML = `<section><div class="admin-panel"><h2 style="color:#ef4444;">Access Denied</h2><p style="color:#94a3b8;">Only the RDX Administrator can access this page.</p></div></section>`;
     return;
   }
 
   const tableBody = document.getElementById('adminUserTable');
   const totalEl = document.getElementById('adminTotalUsers');
-  
+  if (!tableBody || !totalEl) return;
+
   try {
     const snapshot = await db.collection('rdx_users').orderBy('createdAt', 'desc').limit(10).get();
     tableBody.innerHTML = '';
-    
+
     const allDocs = await db.collection('rdx_users').get();
     totalEl.textContent = allDocs.size;
 
@@ -253,16 +269,18 @@ auth.onAuthStateChanged(async (user) => {
   const navActions = document.getElementById('navActions');
   const loginView = document.getElementById('loginView');
   const certView = document.getElementById('certView');
-  
+
   if (user) {
     const isAdmin = user.email === ADMIN_EMAIL;
-    
-    navActions.innerHTML = `
-      <div class="user-chip"><img src="${user.photoURL || 'logo.png'}" alt="">${user.displayName || user.email}</div>
-      ${isAdmin ? `<button class="btn btn-ghost" onclick="navigate('admin')" style="color:#facc15; border-color:#facc15;">Admin</button>` : ''}
-      <button class="btn btn-ghost" onclick="logout()">Logout</button>
-    `;
-    
+
+    if (navActions) {
+      navActions.innerHTML = `
+        <div class="user-chip"><img src="${user.photoURL || 'logo.png'}" alt="">${user.displayName || user.email}</div>
+        ${isAdmin ? `<button class="btn btn-ghost" onclick="navigate('admin')" style="color:#facc15; border-color:#facc15;">Admin</button>` : ''}
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      `;
+    }
+
     if (loginView) loginView.style.display = 'none';
     if (certView) certView.classList.add('show');
 
@@ -280,27 +298,29 @@ auth.onAuthStateChanged(async (user) => {
     } else {
       code = doc.data().authCode;
     }
-    
+
     currentUserData = {
       name: doc.exists ? (doc.data().name || user.email) : (user.displayName || user.email),
       email: user.email,
       authCode: code,
       date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
     };
-    
+
     const codeEl = document.getElementById('authCodeDisplay');
     if (codeEl) codeEl.textContent = code;
-    
+
     await getBase64Image('sign.txt', 'sign');
     await getBase64Image('stamp.txt', 'stamp');
     renderPreview();
-    
+
   } else {
-    navActions.innerHTML = `
-      <a href="#projects" class="btn btn-ghost" onclick="navigate('projects')">Projects</a>
-      <a href="#contact" class="btn btn-ghost" onclick="navigate('contact')">Contact</a>
-      <a href="#certificate" class="btn btn-primary" onclick="navigate('certificate')">Get Badge</a>
-    `;
+    if (navActions) {
+      navActions.innerHTML = `
+        <a href="#projects" class="btn btn-ghost" onclick="navigate('projects')">Projects</a>
+        <a href="#contact" class="btn btn-ghost" onclick="navigate('contact')">Contact</a>
+        <a href="#certificate" class="btn btn-primary" onclick="navigate('certificate')">Get Badge</a>
+      `;
+    }
     if (loginView) loginView.style.display = 'block';
     if (certView) certView.classList.remove('show');
     currentUserData = null;
@@ -308,32 +328,46 @@ auth.onAuthStateChanged(async (user) => {
 });
 
 /* ================= LOGIN EVENTS ================= */
-document.getElementById('googleLoginBtn').addEventListener('click', async () => {
-  try {
-    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    showToast('✅ Logged in with Google');
-  } catch (e) { showToast('❌ ' + e.message); }
-});
+const googleLoginBtn = document.getElementById('googleLoginBtn');
+if (googleLoginBtn) {
+  googleLoginBtn.addEventListener('click', async () => {
+    try {
+      await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      showToast('✅ Logged in with Google');
+    } catch (e) { showToast('❌ ' + e.message); }
+  });
+}
 
-document.getElementById('emailLoginBtn').addEventListener('click', async () => {
-  const email = document.getElementById('emailInput').value.trim();
-  const pwd = document.getElementById('passwordInput').value;
-  if (!email || pwd.length < 6) return showToast('⚠️ Enter valid email & 6+ chars');
-  try {
-    await auth.signInWithEmailAndPassword(email, pwd);
-    showToast('✅ Logged in');
-  } catch (e) { showToast('❌ ' + e.message); }
-});
+const emailLoginBtn = document.getElementById('emailLoginBtn');
+if (emailLoginBtn) {
+  emailLoginBtn.addEventListener('click', async () => {
+    const email = document.getElementById('emailInput').value.trim();
+    const pwd = document.getElementById('passwordInput').value;
+    if (!email || pwd.length < 6) return showToast('⚠️ Enter valid email & 6+ chars');
+    try {
+      await auth.signInWithEmailAndPassword(email, pwd);
+      showToast('✅ Logged in');
+    } catch (e) { showToast('❌ ' + e.message); }
+  });
+}
 
-document.getElementById('emailSignupBtn').addEventListener('click', async () => {
-  const email = document.getElementById('emailInput').value.trim();
-  const pwd = document.getElementById('passwordInput').value;
-  if (!email || pwd.length < 6) return showToast('⚠️ Enter valid email & 6+ chars');
-  try {
-    await auth.createUserWithEmailAndPassword(email, pwd);
-    showToast('🎉 Account created');
-  } catch (e) { showToast('❌ ' + e.message); }
-});
+const emailSignupBtn = document.getElementById('emailSignupBtn');
+if (emailSignupBtn) {
+  emailSignupBtn.addEventListener('click', async () => {
+    const email = document.getElementById('emailInput').value.trim();
+    const pwd = document.getElementById('passwordInput').value;
+    if (!email || pwd.length < 6) return showToast('⚠️ Enter valid email & 6+ chars');
+    try {
+      await auth.createUserWithEmailAndPassword(email, pwd);
+      showToast('🎉 Account created');
+    } catch (e) { showToast('❌ ' + e.message); }
+  });
+}
+
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', () => logout());
+}
 
 function logout() { auth.signOut(); showToast('👋 Logged out'); navigate('home'); }
 window.logout = logout;
@@ -448,7 +482,7 @@ document.querySelectorAll('.format-btn').forEach(btn => {
     const fmt = btn.dataset.format;
     const c = document.createElement('canvas');
     await drawBadge(c, currentUserData.name, currentUserData.authCode, currentUserData.email, currentUserData.date);
-    
+
     if (fmt === 'png') downloadPNG(c);
     else if (fmt === 'pdf') downloadPDF(c);
     else if (fmt === 'html') downloadHTML();
@@ -590,3 +624,15 @@ function downloadHTML() {
   triggerDownload(URL.createObjectURL(blob), 'rdx-cert-' + code + '.html');
   showToast('✅ HTML Certificate downloaded');
 }
+
+/* ================= SMOOTH SCROLL FOR HASH LINKS ================= */
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link) return;
+  const id = link.getAttribute('href');
+  if (id === '#' || id.length < 2) return;
+  const target = document.querySelector(id);
+  if (!target) return;
+  e.preventDefault();
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
